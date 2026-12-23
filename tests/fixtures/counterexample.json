@@ -1,0 +1,22 @@
+{
+  "view": {"source": "synthetic", "view": "public"},
+  "relations": {
+    "glycan": {
+      "roles": ["member"], "types": ["entity"],
+      "rows": [["contextual"], ["direct"]]
+    },
+    "organism": {
+      "roles": ["subject", "organism"], "types": ["entity", "entity"],
+      "rows": [["contextual", "human"], ["direct", "mouse"]]
+    },
+    "recorded_in": {
+      "roles": ["subject", "record"], "types": ["entity", "entity"],
+      "rows": [["contextual", "r1"], ["direct", "r2"]]
+    },
+    "record_organism": {
+      "roles": ["record", "organism"], "types": ["entity", "entity"],
+      "rows": [["r1", "mouse"], ["r2", "human"]]
+    }
+  },
+  "note": "The same entities now have opposite direct/contextual human answers; identifiers cannot stand in for meaning."
+}

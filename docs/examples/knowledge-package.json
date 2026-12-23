@@ -1,0 +1,395 @@
+{
+  "audit": {
+    "claims": [],
+    "gaps": [],
+    "omitted": 0
+  },
+  "coverage": [
+    {
+      "coverage": "unknown",
+      "graph": "urn:g:bridge",
+      "profile": null
+    },
+    {
+      "coverage": "unknown",
+      "graph": "urn:g:genes",
+      "profile": null
+    },
+    {
+      "coverage": "unknown",
+      "graph": "urn:g:literature",
+      "profile": null
+    },
+    {
+      "coverage": "unknown",
+      "graph": "urn:g:pathways",
+      "profile": null
+    },
+    {
+      "coverage": "unknown",
+      "graph": "urn:g:proteins",
+      "profile": null
+    },
+    {
+      "coverage": "unknown",
+      "graph": "urn:g:reactions",
+      "profile": null
+    }
+  ],
+  "findings": [
+    {
+      "evidence": {
+        "class": "exhaustive",
+        "method": null,
+        "sample": null,
+        "scope": {
+          "graphs": [
+            "urn:g:bridge",
+            "urn:g:genes",
+            "urn:g:literature",
+            "urn:g:pathways",
+            "urn:g:proteins",
+            "urn:g:reactions"
+          ],
+          "mode": "named_set"
+        },
+        "statement": "Within the 6 examined graphs, urn:p:link has witnesses in exactly: urn:g:bridge, urn:g:genes, urn:g:proteins. Nothing is claimed about graphs outside that scope."
+      },
+      "freshness": {
+        "basis": "content",
+        "fingerprints": [
+          [
+            "urn:g:bridge",
+            "342d21fa68a8e130ccca99da4ab0b7b78196c1bfe98ad5c69d06dc00ea73a332"
+          ],
+          [
+            "urn:g:genes",
+            "3bf20aa09fcbc6b8cb33cef3010f4f7bf9ca8b513df702886b6743143b8a30e6"
+          ],
+          [
+            "urn:g:literature",
+            "2369b1d1f3e1787ac194cebc3883138b1dbd12342a0b00dacd82cf74d6c0c41a"
+          ],
+          [
+            "urn:g:pathways",
+            "edae249177c1476a5f9bde5df58b9161597c0ed85e43cac556b561ef153fcad1"
+          ],
+          [
+            "urn:g:proteins",
+            "8a6f05f9724d8d2d7fe701d25d0b60d14fc14850a670699b29617d85fe532182"
+          ],
+          [
+            "urn:g:reactions",
+            "ee1a603b63842b9b04aceec9286b87df9360582b5fe2ea367cf17d566e50b183"
+          ]
+        ],
+        "limitation": "Content fingerprints matched the source when assessed; any later change needs revalidation.",
+        "max_age_seconds": null,
+        "state": "unchanged"
+      },
+      "guidance": {
+        "eligible": true,
+        "notes": [],
+        "reasons": [],
+        "use": "pinning this predicate's patterns to graphs within this exact scope"
+      },
+      "id": "0000000000000000000000000000000c",
+      "kind": "occurrence",
+      "provenance": {
+        "dependencies": [],
+        "near_miss": [],
+        "observed_at": "2026-10-13T00:00:00+00:00",
+        "receipts": [
+          {
+            "id": "0000000000000000000000000000000a",
+            "sha256": "5ffb057d6e2929e2a8ccdad2edd8ddad0e4bcee3717f7bdfa84ad2807482e370"
+          }
+        ]
+      },
+      "structure": {
+        "graphs": [
+          "urn:g:bridge",
+          "urn:g:genes",
+          "urn:g:proteins"
+        ],
+        "predicate": "urn:p:link"
+      }
+    },
+    {
+      "evidence": {
+        "class": "witness",
+        "method": null,
+        "sample": null,
+        "scope": {
+          "graphs": [
+            "urn:g:bridge",
+            "urn:g:genes",
+            "urn:g:literature",
+            "urn:g:pathways",
+            "urn:g:proteins",
+            "urn:g:reactions"
+          ],
+          "mode": "named_set"
+        },
+        "statement": "urn:p:link has at least one witness in: urn:g:bridge, urn:g:genes, urn:g:proteins. Other graphs in the scope were not examined for it."
+      },
+      "freshness": {
+        "basis": "content",
+        "fingerprints": [
+          [
+            "urn:g:bridge",
+            "342d21fa68a8e130ccca99da4ab0b7b78196c1bfe98ad5c69d06dc00ea73a332"
+          ],
+          [
+            "urn:g:genes",
+            "3bf20aa09fcbc6b8cb33cef3010f4f7bf9ca8b513df702886b6743143b8a30e6"
+          ],
+          [
+            "urn:g:literature",
+            "2369b1d1f3e1787ac194cebc3883138b1dbd12342a0b00dacd82cf74d6c0c41a"
+          ],
+          [
+            "urn:g:pathways",
+            "edae249177c1476a5f9bde5df58b9161597c0ed85e43cac556b561ef153fcad1"
+          ],
+          [
+            "urn:g:proteins",
+            "8a6f05f9724d8d2d7fe701d25d0b60d14fc14850a670699b29617d85fe532182"
+          ],
+          [
+            "urn:g:reactions",
+            "ee1a603b63842b9b04aceec9286b87df9360582b5fe2ea367cf17d566e50b183"
+          ]
+        ],
+        "limitation": "Content fingerprints matched the source when assessed; any later change needs revalidation.",
+        "max_age_seconds": null,
+        "state": "unchanged"
+      },
+      "guidance": {
+        "eligible": false,
+        "notes": [],
+        "reasons": [
+          "only exhaustive occurrence evidence may pin a pattern's graphs"
+        ],
+        "use": "pinning this predicate's patterns to graphs within this exact scope"
+      },
+      "id": "0000000000000000000000000000000e",
+      "kind": "occurrence",
+      "provenance": {
+        "dependencies": [],
+        "near_miss": [],
+        "observed_at": "2026-10-13T00:00:00+00:00",
+        "receipts": [
+          {
+            "id": "0000000000000000000000000000000d",
+            "sha256": "0f97142c2aac08a10d847c684d9f5052c18fdc371d2f19348303dc5a9ca38591"
+          }
+        ]
+      },
+      "structure": {
+        "graphs": [
+          "urn:g:bridge",
+          "urn:g:genes",
+          "urn:g:proteins"
+        ],
+        "predicate": "urn:p:link"
+      }
+    },
+    {
+      "evidence": {
+        "class": "sampled",
+        "method": "supplied anchors",
+        "sample": [
+          2,
+          3
+        ],
+        "scope": {
+          "graphs": [
+            "urn:g:bridge",
+            "urn:g:genes",
+            "urn:g:literature",
+            "urn:g:pathways",
+            "urn:g:proteins",
+            "urn:g:reactions"
+          ],
+          "mode": "named_set"
+        },
+        "statement": "2 of 3 supplied gene anchors reached protein entities via urn:p:link (out) then urn:p:link (in) then urn:p:link (in); intermediate 1 must lie in urn:key:; intermediate 2 must lie in urn:acc:. Nothing is claimed about other entities or about meaning."
+      },
+      "freshness": {
+        "basis": "content",
+        "fingerprints": [
+          [
+            "urn:g:bridge",
+            "342d21fa68a8e130ccca99da4ab0b7b78196c1bfe98ad5c69d06dc00ea73a332"
+          ],
+          [
+            "urn:g:genes",
+            "3bf20aa09fcbc6b8cb33cef3010f4f7bf9ca8b513df702886b6743143b8a30e6"
+          ],
+          [
+            "urn:g:literature",
+            "2369b1d1f3e1787ac194cebc3883138b1dbd12342a0b00dacd82cf74d6c0c41a"
+          ],
+          [
+            "urn:g:pathways",
+            "edae249177c1476a5f9bde5df58b9161597c0ed85e43cac556b561ef153fcad1"
+          ],
+          [
+            "urn:g:proteins",
+            "8a6f05f9724d8d2d7fe701d25d0b60d14fc14850a670699b29617d85fe532182"
+          ],
+          [
+            "urn:g:reactions",
+            "ee1a603b63842b9b04aceec9286b87df9360582b5fe2ea367cf17d566e50b183"
+          ]
+        ],
+        "limitation": "Content fingerprints matched the source when assessed; any later change needs revalidation.",
+        "max_age_seconds": null,
+        "state": "unchanged"
+      },
+      "guidance": {
+        "eligible": true,
+        "notes": [],
+        "reasons": [],
+        "use": "answer route between the two schemes"
+      },
+      "id": "0000000000000000000000000000002e",
+      "kind": "bridge",
+      "provenance": {
+        "dependencies": [
+          "0000000000000000000000000000000c"
+        ],
+        "near_miss": [
+          {
+            "id": "0000000000000000000000000000001a",
+            "sha256": "6243fb49839a9eb24b83d9d8f665dfee0bc4218f62a65274c32986d39c9845a6"
+          },
+          {
+            "id": "0000000000000000000000000000001c",
+            "sha256": "8e6704edf2b2f467cb2fbdeb030fb4d04d79df7747e0ff679ff62d2411aa69ee"
+          },
+          {
+            "id": "0000000000000000000000000000001e",
+            "sha256": "e062eb62c38ac0f380ea74c6b69834d6fc7eafc5bb985ca019d5ed0df4715869"
+          }
+        ],
+        "observed_at": "2026-10-13T00:00:00+00:00",
+        "receipts": [
+          {
+            "id": "00000000000000000000000000000014",
+            "sha256": "9804aeb69078e8402cbb56d771c4529e66d79713c9224f87f6d465298ef09f36"
+          },
+          {
+            "id": "00000000000000000000000000000016",
+            "sha256": "11a6a9bfbb793f268c142572a6379f2987774f6990ef5304a5fa4c7b7a60259f"
+          },
+          {
+            "id": "00000000000000000000000000000018",
+            "sha256": "f3765ea2b31400ed1486bbd346908140f4dbf7eb1326be09555421d6db0b36b5"
+          }
+        ]
+      },
+      "search": {
+        "alternatives": [],
+        "complete": true,
+        "depth": 3,
+        "notes": [],
+        "run": "00000000000000000000000000000001"
+      },
+      "structure": {
+        "from_scheme": {
+          "local": "[^\\s<>\\\"{}|^`\\\\]+",
+          "name": "gene",
+          "prefix": "urn:gene:"
+        },
+        "guards": [
+          {
+            "after_hop": 1,
+            "prefix": "urn:key:"
+          },
+          {
+            "after_hop": 2,
+            "prefix": "urn:acc:"
+          }
+        ],
+        "hops": [
+          {
+            "direction": "out",
+            "graphs": [
+              "urn:g:bridge",
+              "urn:g:genes",
+              "urn:g:proteins"
+            ],
+            "predicate": "urn:p:link"
+          },
+          {
+            "direction": "in",
+            "graphs": [
+              "urn:g:bridge",
+              "urn:g:genes",
+              "urn:g:proteins"
+            ],
+            "predicate": "urn:p:link"
+          },
+          {
+            "direction": "in",
+            "graphs": [
+              "urn:g:bridge",
+              "urn:g:genes",
+              "urn:g:proteins"
+            ],
+            "predicate": "urn:p:link"
+          }
+        ],
+        "to_scheme": {
+          "local": "[^\\s<>\\\"{}|^`\\\\]+",
+          "name": "protein",
+          "prefix": "urn:protein:"
+        }
+      },
+      "witnessed_paths": [
+        {
+          "graphs": [
+            [
+              "urn:g:genes"
+            ],
+            [
+              "urn:g:bridge"
+            ],
+            [
+              "urn:g:proteins"
+            ]
+          ],
+          "receipts": [
+            "00000000000000000000000000000014",
+            "00000000000000000000000000000016"
+          ],
+          "runs": 2
+        }
+      ]
+    }
+  ],
+  "format": "ariadne-knowledge-package",
+  "interpretations": [],
+  "notice": "A snapshot of knowledge assessed against the stated source revision and authorized scope, not proof that it remains valid. Findings are structural observations without meaning; only the listed Interpretations carry meaning, under their recorded authority. Evidence holds only within its stated scope and sample. Only entries whose guidance is eligible may guide query planning or answering, and only for the stated use.",
+  "source": {
+    "authorized_scope": {
+      "graphs": [
+        "urn:g:bridge",
+        "urn:g:genes",
+        "urn:g:literature",
+        "urn:g:pathways",
+        "urn:g:proteins",
+        "urn:g:reactions"
+      ],
+      "mode": "named_set"
+    },
+    "profile_sha256": null,
+    "revision": "6b135a50496caa8043abf73dfe9d4e02a5309bc87518f529cada9f3eb65dea1d",
+    "source": "synthetic-bridges",
+    "view": "authorized"
+  },
+  "version": "1.6",
+  "withheld": []
+}

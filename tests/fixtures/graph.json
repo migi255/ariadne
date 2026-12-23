@@ -1,0 +1,39 @@
+{
+  "view": {"source": "synthetic", "view": "public"},
+  "relations": {
+    "glycan": {
+      "roles": ["member"], "types": ["entity"],
+      "rows": [["direct"], ["contextual"], ["shared"], ["untyped"], ["misleading"]]
+    },
+    "explicit_type": {
+      "roles": ["subject", "class"], "types": ["entity", "entity"],
+      "rows": [["direct", "GlycanClass"], ["contextual", "GlycanClass"], ["shared", "GlycanClass"], ["misleading", "GlycanClass"]]
+    },
+    "organism": {
+      "roles": ["subject", "organism"], "types": ["entity", "entity"],
+      "rows": [["direct", "human"], ["untyped", "human"], ["contextual", "mouse"], ["misleading", "impostor"]]
+    },
+    "recorded_in": {
+      "roles": ["subject", "record"], "types": ["entity", "entity"],
+      "rows": [["contextual", "r1"], ["contextual", "r2"], ["shared", "r3"]]
+    },
+    "record_organism": {
+      "roles": ["record", "organism"], "types": ["entity", "entity"],
+      "rows": [["r1", "human"], ["r2", "human"], ["r3", "human"]]
+    },
+    "label": {
+      "roles": ["subject", "text"], "types": ["entity", "string"],
+      "rows": [["human", "human"], ["impostor", "human"], ["mouse", "mouse"]]
+    },
+    "mass": {
+      "roles": ["subject", "value"], "types": ["entity", "integer"],
+      "rows": [["direct", 120], ["contextual", 130], ["shared", 150], ["untyped", 90]]
+    },
+    "reviewed": {
+      "roles": ["subject", "value"], "types": ["entity", "boolean"],
+      "rows": [["direct", true], ["contextual", false]]
+    }
+  },
+  "ontology_notes": "Every glycan has an explicit GlycanClass type and exactly one direct organism relation.",
+  "note": "The ontology note is deliberately false for this populated fixture. It is not input to the reference semantics."
+}

@@ -1,0 +1,34 @@
+# Local deployment configuration / secrets
+.env
+.env.*
+!.env.example
+profiles/*.local.*
+secrets/
+*.key
+*.pem
+
+# Runtime state
+var/
+artifacts/
+knowledge/
+query-artifacts/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.build-venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Editor / OS
+.DS_Store
+
+# Local evaluation workspaces and demonstration output
+/.local-eval/
+/evaluations/m1c/local-*.json

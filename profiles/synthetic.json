@@ -1,0 +1,232 @@
+{
+  "view": {
+    "source": "synthetic",
+    "view": "public"
+  },
+  "basis": "Curated synthetic fixture mapping reviewed against tests/fixtures/source.nt and QUESTIONS.md; not inferred from the model proposal.",
+  "relations": {
+    "glycan": {
+      "roles": {
+        "member": "entity"
+      },
+      "cues": [
+        "glycan"
+      ],
+      "description": "Member of the curated glycan population, independent of rdf:type.",
+      "triples": [
+        [
+          "?member",
+          "urn:fixture:memberOf",
+          "urn:fixture:GlycanPopulation"
+        ]
+      ]
+    },
+    "explicit_type": {
+      "roles": {
+        "subject": "entity",
+        "class": "entity"
+      },
+      "cues": [
+        "class",
+        "type"
+      ],
+      "description": "Explicit RDF type assertion only.",
+      "triples": [
+        [
+          "?subject",
+          "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "?class"
+        ]
+      ]
+    },
+    "organism": {
+      "roles": {
+        "subject": "entity",
+        "organism": "entity"
+      },
+      "cues": [
+        "direct"
+      ],
+      "description": "Direct organism annotation on a subject.",
+      "triples": [
+        [
+          "?subject",
+          "urn:fixture:organism",
+          "?organism"
+        ]
+      ]
+    },
+    "recorded_in": {
+      "roles": {
+        "subject": "entity",
+        "record": "entity"
+      },
+      "cues": [
+        "record",
+        "context"
+      ],
+      "description": "Subject linked to an association record.",
+      "triples": [
+        [
+          "?subject",
+          "urn:fixture:recordedIn",
+          "?record"
+        ]
+      ]
+    },
+    "record_organism": {
+      "roles": {
+        "record": "entity",
+        "organism": "entity"
+      },
+      "cues": [
+        "record",
+        "context"
+      ],
+      "description": "Organism attached to an association record.",
+      "triples": [
+        [
+          "?record",
+          "urn:fixture:recordOrganism",
+          "?organism"
+        ]
+      ]
+    },
+    "label": {
+      "roles": {
+        "subject": "entity",
+        "text": "string"
+      },
+      "cues": [
+        "label"
+      ],
+      "description": "Exact string label, not entity identity.",
+      "triples": [
+        [
+          "?subject",
+          "urn:fixture:label",
+          "?text"
+        ]
+      ]
+    },
+    "mass": {
+      "roles": {
+        "subject": "entity",
+        "value": "integer"
+      },
+      "cues": [
+        "mass"
+      ],
+      "description": "Integer mass in the fixture scale.",
+      "triples": [
+        [
+          "?subject",
+          "urn:fixture:mass",
+          "?value"
+        ]
+      ]
+    },
+    "reviewed": {
+      "roles": {
+        "subject": "entity",
+        "value": "boolean"
+      },
+      "cues": [
+        "reviewed"
+      ],
+      "description": "Boolean reviewed flag.",
+      "triples": [
+        [
+          "?subject",
+          "urn:fixture:reviewed",
+          "?value"
+        ]
+      ]
+    },
+    "contextual_link": {
+      "roles": {
+        "subject": "entity",
+        "organism": "entity"
+      },
+      "cues": [
+        "record",
+        "context"
+      ],
+      "description": "Recorded organism association, requiring validation of a configured candidate representation.",
+      "candidates": [
+        {
+          "triples": [
+            [
+              "?organism",
+              "urn:fixture:recordedIn",
+              "?witness"
+            ],
+            [
+              "?witness",
+              "urn:fixture:recordOrganism",
+              "?subject"
+            ]
+          ],
+          "seed": {
+            "subject": "contextual",
+            "organism": "human"
+          },
+          "semantic_support": null
+        },
+        {
+          "triples": [
+            [
+              "?subject",
+              "urn:fixture:recordedIn",
+              "?witness"
+            ],
+            [
+              "?witness",
+              "urn:fixture:recordOrganism",
+              "?organism"
+            ]
+          ],
+          "seed": {
+            "subject": "contextual",
+            "organism": "human"
+          },
+          "semantic_support": "Curator: if witnessed in this exact fixture revision, subject → recordedIn → recordOrganism → organism represents a recorded association; it does not assert a direct organism annotation."
+        }
+      ]
+    }
+  },
+  "entities": {
+    "direct": "urn:fixture:direct",
+    "contextual": "urn:fixture:contextual",
+    "shared": "urn:fixture:shared",
+    "untyped": "urn:fixture:untyped",
+    "misleading": "urn:fixture:misleading",
+    "human": "urn:fixture:human",
+    "mouse": "urn:fixture:mouse",
+    "impostor": "urn:fixture:impostor",
+    "r1": "urn:fixture:r1",
+    "r2": "urn:fixture:r2",
+    "r3": "urn:fixture:r3",
+    "GlycanClass": "urn:fixture:GlycanClass",
+    "absent": "urn:fixture:absent"
+  },
+  "input_entities": {
+    "human": [
+      "human"
+    ],
+    "mouse": [
+      "mouse"
+    ],
+    "GlycanClass": [
+      "glycan class"
+    ]
+  },
+  "ambiguity": {
+    "term": "association",
+    "unless": [
+      "direct",
+      "record",
+      "context"
+    ]
+  }
+}

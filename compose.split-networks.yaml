@@ -1,0 +1,8 @@
+# Optional override when model and SPARQL services are on different existing networks.
+services:
+  ariadne:
+    networks: [backend, sparql]
+networks:
+  sparql:
+    external: true
+    name: "${ARIADNE_SPARQL_NETWORK:?Set the verified existing SPARQL network}"

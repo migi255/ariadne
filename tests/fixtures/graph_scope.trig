@@ -1,0 +1,35 @@
+# Synthetic multi-graph fixture for docs/GRAPH_SCOPE_PROPOSAL.md section 12.
+# It reproduces structural traits observed on a public glycan mirror with opaque IRIs:
+# one entity spread over several graphs, the same predicate asserted in more than one
+# graph, a cross-graph join, a metadata graph whose declared count is wrong (structure
+# holds 4 triples, not 999) and a system graph that would satisfy the join if included.
+@prefix c: <urn:c:> .
+@prefix e: <urn:e:> .
+@prefix p: <urn:p:> .
+
+<urn:g:structure> {
+    e:glycan1 a c:Saccharide ; p:sequence e:seq1a .
+    e:glycan2 a c:Saccharide ; p:sequence e:seq2 .
+}
+
+<urn:g:sequences> {
+    e:glycan1 p:sequence e:seq1b .
+    e:glycan3 p:sequence e:seq3 .
+}
+
+<urn:g:entries> {
+    e:glycan1 p:entry e:entryA .
+    e:glycan2 p:entry e:entryB .
+}
+
+<urn:g:partner> {
+    e:glycan1 p:entry e:entryC .
+}
+
+<urn:g:void> {
+    <urn:g:structure> <urn:void:triples> 999 .
+}
+
+<urn:g:system> {
+    e:glycan9 p:sequence e:seq9 ; p:entry e:entry9 ; p:audit e:log9 .
+}

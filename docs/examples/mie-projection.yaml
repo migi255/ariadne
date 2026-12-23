@@ -1,0 +1,79 @@
+# Synthetic MIE v3 test fixture for tests/fixtures/bridges.trig. Not a real database or endpoint.
+# It stands in for a curated, hand-maintained MIE file: the Ariadne projection must leave every line here unchanged.
+mie_spec: 3                        # format version
+database: synthetic_bridges
+
+discovery:
+  title: Synthetic bridges fixture
+  description: A tiny synthetic multi-graph dataset for adapter tests.
+  keywords: [synthetic, fixture]
+  categories: [test]
+
+endpoint: https://sparql.invalid/synthetic   # never contacted
+graphs:
+  primary: urn:g:genes
+  supporting:
+    - bridge
+    - proteins
+    - reactions
+    - pathways
+    - literature
+  co_hosted:
+    system: >
+      Operational graph, not authorized for queries; never pin it.
+
+global_gotchas:
+  - id: literature_mentions_are_not_pathways
+    say: "p:mentions in the literature graph is a citation, not pathway membership."
+
+# ── examples: curated by hand ──
+examples:
+  - id: compound_mentions
+    intent: list compound mentions of pathways in the literature graph
+    question: "Which pathways does compound 1 mention?"
+    complexity: basic
+    sparql: |
+      PREFIX p: <urn:p:>
+      SELECT ?pathway WHERE {
+        GRAPH <urn:g:literature> { <urn:compound:1> p:mentions ?pathway }   # a comment inside the query
+      }
+    verified: {row_count: 1, date: "2026-10-01"}
+    teaches: "Mentions live only in the literature graph."
+
+  # Ariadne-derived, structural only: bridge 0000000000000000000000000000002e, source synthetic-bridges/authorized revision 6b135a50496caa8043abf73dfe9d4e02a5309bc87518f529cada9f3eb65dea1d, freshness unchanged when assessed. A snapshot, not a guarantee.
+  - id: ariadne_route_000000000000_1
+    intent: "Cross-graph route from gene-scheme to protein-scheme IRIs discovered by Ariadne"
+    question: "Which urn:protein: IRIs does the recorded route reach from urn:gene: IRIs?"
+    complexity: advanced
+    sparql: |
+      SELECT DISTINCT ?from ?to WHERE {
+        GRAPH <urn:g:genes> { ?from <urn:p:link> ?k1 . }
+        GRAPH <urn:g:bridge> { ?k2 <urn:p:link> ?k1 . }
+        GRAPH <urn:g:proteins> { ?to <urn:p:link> ?k2 . }
+        FILTER(STRSTARTS(STR(?from), "urn:gene:"))
+        FILTER(STRSTARTS(STR(?k1), "urn:key:"))
+        FILTER(STRSTARTS(STR(?k2), "urn:acc:"))
+        FILTER(STRSTARTS(STR(?to), "urn:protein:"))
+      }
+      ORDER BY ?from ?to
+      LIMIT 100
+    verified: {min_rows: 2, date: "2026-10-13"}
+    teaches: "2 of 3 supplied gene anchors reached protein entities via urn:p:link (out) then urn:p:link (in) then urn:p:link (in); intermediate 1 must lie in urn:key:; intermediate 2 must lie in urn:acc:. Nothing is claimed about other entities or about meaning. Each hop is pinned to the graph that witnessed it in the same result row; the predicates of hops 1, 2, 3 also occur in other graphs, where this join was not witnessed. Keep the namespace filters on ?k1 (urn:key:), ?k2 (urn:acc:) together: near-miss runs without the whole set reached additional targets for tested anchors; no single filter was shown to matter on its own. Structure only: no meaning was approved for this route, so it is not an established biological relationship."
+    traps_avoided:
+      - say: "urn:p:link does not occur in urn:g:literature, urn:g:pathways, urn:g:reactions; pinning it there returns nothing."
+        check:
+          kind: absent
+          date: "2026-10-13"
+          query: "SELECT ?s WHERE { { GRAPH <urn:g:literature> { ?s <urn:p:link> ?o } } UNION { GRAPH <urn:g:pathways> { ?s <urn:p:link> ?o } } UNION { GRAPH <urn:g:reactions> { ?s <urn:p:link> ?o } } } LIMIT 1"
+
+# ── schema_delta: non-obvious predicates ──
+schema_delta:
+  - "p:label carries a free-text label on some genes."
+
+id_join_map:
+  stable_anchor: >
+    Gene = urn:gene:<n>; protein = urn:protein:<n>.
+  same_endpoint_joins:             # curated joins
+    compound_pathway: "participatesIn then partOf, across reactions and pathways"
+    ariadne_gene_to_protein_000000000000: "urn:p:link (out) then urn:p:link (in) then urn:p:link (in) — Ariadne example ariadne_route_000000000000_*; sampled 2 of 3 tested anchors; structural only"
+  xrefs: {}

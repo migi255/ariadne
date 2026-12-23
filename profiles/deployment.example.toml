@@ -1,0 +1,29 @@
+# Example addresses only. Copy to a *.local.toml profile and configure your services.
+bind_host = "127.0.0.1"
+port = 8765
+knowledge_dir = "../var/knowledge"
+artifact_dir = "../var/query-artifacts"
+retention_seconds = 86400
+universal_sparql_skill = true
+
+[model]
+base_url = "http://127.0.0.1:8080/v1"
+name = "replace-with-served-model-name"
+timeout_seconds = 30
+max_response_bytes = 65536
+max_tokens = 4096
+# secret_env = "ARIADNE_MODEL_KEY"  # Required/non-empty if declared; value lives in environment.
+
+[source]
+endpoint = "http://127.0.0.1:3030/dataset/sparql"
+id = "your-source"
+view = "default"
+timeout_seconds = 30
+max_response_bytes = 1048576
+max_rows = 200
+# secret_env = "ARIADNE_SPARQL_KEY"  # Optional Bearer authentication.
+# proxy = "http://127.0.0.1:8888"  # Optional explicit HTTP forward proxy for SPARQL only.
+# revision = "administrator-known-release"  # Assertion, not a detected remote snapshot.
+# inference = "administrator-described-regime"
+# default_graph = "urn:your:configured-graph"  # Fixed protocol dataset, never model-selected.
+# mappings = "reviewed-mappings.json"  # Optional existing curated JSON format; exact id/view required.

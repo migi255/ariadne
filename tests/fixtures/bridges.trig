@@ -1,0 +1,49 @@
+# Synthetic fixture for M1b bridge discovery. Opaque IRIs; no production code may name them.
+#
+# Bridge 1 (shared key node, inverse legs across three graphs): gene -link-> key <-link- acc <-link- protein.
+#   The first step is polymorphic: gene:1 also links an ext: node whose decoy path reaches protein:z.
+#   gene:3 has a key but no protein, so the bridge holds for 2 of 3 anchors, not universally.
+# Bridge 2 (forward chain across two graphs): compound -participatesIn-> step -partOf-> pathway.
+#   Decoy: compound:1 alone "mentions" a pathway directly, in a third graph. Its first step is also
+#   polymorphic (a dead-end other: node), but a guard there changes nothing, so none may be claimed.
+# Missing relationship: no path connects genes to pathways.
+# Unauthorized shortcut: the system graph links gene:1 straight to protein:9.
+@prefix p: <urn:p:> .
+
+<urn:g:genes> {
+    <urn:gene:1> p:link <urn:key:1> , <urn:ext:1> ; p:label "first" .
+    <urn:gene:2> p:link <urn:key:2> .
+    <urn:gene:3> p:link <urn:key:3> .
+}
+
+<urn:g:bridge> {
+    <urn:acc:1> p:link <urn:key:1> .
+    <urn:acc:2> p:link <urn:key:2> .
+    <urn:acc:z> p:link <urn:ext:1> .
+}
+
+<urn:g:proteins> {
+    <urn:protein:1> p:link <urn:acc:1> .
+    <urn:protein:2> p:link <urn:acc:2> .
+    <urn:protein:z> p:link <urn:acc:z> .
+}
+
+<urn:g:reactions> {
+    <urn:compound:1> p:participatesIn <urn:step:1> , <urn:other:x> .  # A dead-end second namespace.
+    <urn:compound:2> p:participatesIn <urn:step:2> .
+    <urn:compound:3> p:participatesIn <urn:step:3> .
+}
+
+<urn:g:pathways> {
+    <urn:step:1> p:partOf <urn:pathway:A> .
+    <urn:step:2> p:partOf <urn:pathway:B> .
+    <urn:step:3> p:partOf <urn:pathway:A> .
+}
+
+<urn:g:literature> {
+    <urn:compound:1> p:mentions <urn:pathway:Z> .
+}
+
+<urn:g:system> {
+    <urn:gene:1> p:link <urn:protein:9> .
+}

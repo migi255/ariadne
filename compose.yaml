@@ -1,0 +1,34 @@
+services:
+  ariadne:
+    build: .
+    image: ariadne:local
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 2.0
+    mem_limit: 1g
+    pids_limit: 128
+    init: true
+    env_file: .env.local
+    environment:
+      ARIADNE_BIND_HOST: 0.0.0.0
+      ARIADNE_PORT: '8765'
+      ARIADNE_KNOWLEDGE_DIR: /data/knowledge
+      ARIADNE_ARTIFACT_DIR: /data/query-artifacts
+    command: [ariadne, serve, --profile, "/config/${ARIADNE_PROFILE_FILE:-host.local.toml}"]
+    ports:
+      - "${ARIADNE_UI_HOST_IP:-127.0.0.1}:${ARIADNE_UI_PORT:-8765}:8765"
+    volumes:
+      - ./profiles:/config:ro
+      - ./var/knowledge:/data/knowledge
+      - ./var/query-artifacts:/data/query-artifacts
+    networks: [backend]
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '2'}
+networks:
+  backend:
+    external: true
+    name: "${ARIADNE_BACKEND_NETWORK:?Set the verified existing Docker network}"

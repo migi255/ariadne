@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Ariadne · Research workspace</title>
+<style>
+:root { color-scheme:light; --bg:#fafafa; --surface:#fff; --soft:#f1f2f3; --ink:#232529; --muted:#62666e; --line:#e3e5e8; --accent:#345c50; --accent-soft:#edf4f0; --danger:#a63838; --focus:#527767; --shadow:0 12px 32px #20252b12; }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#18191b; --surface:#202225; --soft:#292c30; --ink:#ededee; --muted:#b0b4bc; --line:#373a40; --accent:#b1d4c3; --accent-soft:#283b32; --danger:#ffabab; --focus:#8db9a4; --shadow:0 12px 32px #0004; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#18191b; --surface:#202225; --soft:#292c30; --ink:#ededee; --muted:#b0b4bc; --line:#373a40; --accent:#b1d4c3; --accent-soft:#283b32; --danger:#ffabab; --focus:#8db9a4; --shadow:0 12px 32px #0004; } }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+button,input,textarea,select { font:inherit; color:inherit; }
+button,a,input,textarea,select { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; }
+button:disabled { opacity:.5; cursor:default; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible { outline:2px solid var(--focus); outline-offset:4px; }
+a { color:var(--accent); text-underline-offset:4px; }
+header { max-width:1120px; margin:auto; padding:26px 32px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; }
+.brand { font-size:23px; font-weight:650; letter-spacing:-.7px; color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:9px; }
+.brand svg { width:25px; height:25px; color:var(--accent); }
+nav { display:flex; gap:4px; padding:4px; border-radius:12px; background:var(--soft); }
+nav button { border:0; background:transparent; padding:8px 18px; border-radius:9px; font-size:14px; color:var(--muted); }
+nav button[aria-selected="true"] { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px #0000000c; }
+.theme { justify-self:end; background:transparent; border:1px solid var(--line); padding:6px 10px; border-radius:9px; font-size:13px; }
+main { max-width:1000px; margin:38px auto 80px; padding:0 32px; }
+.workspace { max-width:800px; margin:auto; }
+.intro { margin-bottom:28px; }
+.eyebrow { color:var(--muted); font-size:12px; letter-spacing:.03em; margin-bottom:20px; overflow-wrap:anywhere; }
+h2 { font-size:32px; font-weight:600; line-height:1.2; letter-spacing:-1px; margin:0 0 12px; }
+h3 { font-size:18px; margin:0 0 8px; font-weight:600; }
+p { margin:8px 0; }
+.muted,.hint { color:var(--muted); }
+.hint { font-size:13px; }
+.composer { background:var(--surface); border:1px solid var(--line); border-radius:20px; position:relative; box-shadow:0 3px 14px #00000004; }
+.composer:focus-within { border-color:var(--focus); }
+.composer textarea { display:block; width:100%; min-height:130px; max-height:300px; resize:vertical; background:transparent; border:0; padding:22px 22px 12px; line-height:1.65; outline:none; }
+.composer textarea::placeholder,input::placeholder,textarea::placeholder { color:var(--muted); opacity:1; }
+.composer textarea:focus-visible { outline:2px solid var(--focus); outline-offset:-5px; border-radius:18px; }
+.composer-footer { padding:12px 16px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.button { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:9px 14px; font-size:14px; font-weight:500; }
+.button:hover:not(:disabled) { background:var(--soft); }
+.primary { background:var(--ink); color:var(--surface); border-color:var(--ink); padding:10px 19px; }
+.primary:hover:not(:disabled) { background:var(--muted); border-color:var(--muted); }
+.quiet { background:transparent; border:0; color:var(--muted); padding:6px 8px; font-size:13px; border-radius:8px; }
+.quiet:hover { background:var(--soft); color:var(--ink); }
+.chips { display:flex; flex-wrap:wrap; gap:7px; padding:14px 20px 0; }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:3px 6px 3px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent); font-size:12px; max-width:100%; }
+.chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chip button { border:0; background:transparent; color:inherit; min-width:28px; min-height:28px; border-radius:6px; font-size:17px; }
+.suggestions { position:absolute; top:calc(100% + 8px); left:12px; right:12px; padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); z-index:10; max-height:320px; overflow:auto; }
+.suggestions button { display:block; width:100%; border:0; border-radius:8px; background:transparent; padding:11px 12px; text-align:left; }
+.suggestions button[aria-selected="true"],.suggestions button:hover { background:var(--soft); }
+.option-title { display:block; font-weight:500; }
+.option-meta { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+.notice { margin:14px 0; font-size:14px; overflow-wrap:anywhere; }
+.notice[data-tone="error"] { color:var(--danger); }
+.notice[data-tone="success"] { color:var(--accent); }
+.status { margin:14px 0; font-size:13px; color:var(--muted); min-height:21px; }
+.status[data-busy="true"]::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:9px; animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity:.35; } }
+.output { margin-top:28px; padding-top:24px; border-top:1px solid var(--line); }
+.answer { font-size:16px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
+details { padding:14px 0; border-bottom:1px solid var(--line); }
+summary { cursor:pointer; font-weight:500; font-size:14px; }
+pre { margin:14px 0 0; padding:16px; background:var(--soft); border-radius:10px; font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.links { display:flex; gap:14px; flex-wrap:wrap; margin:18px 0; font-size:13px; }
+.context-item { padding:14px 0 8px; font-size:13px; }
+.toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:24px 0 14px; }
+input,select,textarea.field { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:10px 12px; }
+.toolbar input { flex:1; min-width:180px; }
+.toolbar select { font-size:13px; }
+.section-head { display:flex; gap:16px; align-items:flex-start; justify-content:space-between; }
+.document-row { width:100%; text-align:left; background:transparent; color:inherit; border:0; border-bottom:1px solid var(--line); padding:18px 2px; display:flex; justify-content:space-between; align-items:center; gap:18px; }
+.document-row:hover { background:var(--soft); }
+.document-row strong { display:block; font-size:15px; font-weight:550; }
+.document-row .hint { display:block; margin-top:5px; }
+.badge { font-size:11px; padding:3px 7px; background:var(--soft); border-radius:6px; white-space:nowrap; color:var(--muted); }
+.empty { text-align:center; padding:44px 16px; color:var(--muted); }
+.empty strong { color:var(--ink); font-weight:500; display:block; margin-bottom:6px; }
+.footnote { color:var(--muted); font-size:12px; margin-top:26px; line-height:1.7; }
+fieldset { border:0; padding:0; margin:24px 0; }
+.relation { display:block; padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+.relation input { accent-color:var(--accent); margin-right:10px; }
+.relation .hint { display:block; margin:4px 0 0 26px; }
+dialog { width:calc(100% - 32px); max-width:760px; max-height:88vh; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:28px; box-shadow:var(--shadow); }
+dialog::backdrop { background:#0006; }
+.dialog-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
+.dialog-head h2 { font-size:23px; letter-spacing:-.5px; margin:0; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.form-grid label { font-size:13px; font-weight:500; display:block; }
+.form-grid input,.form-grid select,.form-grid textarea { display:block; width:100%; margin-top:6px; }
+.wide { grid-column:1/-1; }
+dl { display:grid; grid-template-columns:130px 1fr; gap:10px 18px; font-size:13px; }
+dt { color:var(--muted); } dd { margin:0; overflow-wrap:anywhere; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.skip { position:fixed; top:-100px; left:12px; z-index:50; background:var(--surface); padding:8px 12px; }.skip:focus { top:12px; }
+@media (max-width:640px) { header { display:flex; justify-content:space-between; flex-wrap:wrap; padding:20px; gap:16px; } nav { order:3; width:100%; } nav button { flex:1; padding:8px 12px; } main { margin-top:26px; padding:0 20px; } h2 { font-size:28px; } .form-grid { grid-template-columns:1fr; } .toolbar { gap:8px; }.toolbar input { flex-basis:100%; } .document-row { align-items:flex-start; } dialog { padding:20px; } dl { grid-template-columns:1fr; gap:4px; } dd { margin-bottom:10px; } }
+@media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<header>
+  <a class="brand" href="#ask" aria-label="Ariadne home"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11v2m4-10 5 5m-5 0 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>ariadne</a>
+  <nav role="tablist" aria-label="Research workspaces">
+    <button id="tab-ask" role="tab" aria-controls="workspace-ask" aria-selected="true" data-workspace="ask">Ask</button>
+    <button id="tab-explore" role="tab" aria-controls="workspace-explore" aria-selected="false" tabindex="-1" data-workspace="explore">Explore</button>
+    <button id="tab-documents" role="tab" aria-controls="workspace-documents" aria-selected="false" tabindex="-1" data-workspace="documents">Documents</button>
+  </nav>
+  <select class="theme" id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</header>
+<main id="main">
+<section class="workspace" id="workspace-ask" role="tabpanel" aria-labelledby="tab-ask">
+  <div class="intro"><p class="eyebrow" id="scope">Connecting to your configured source…</p><h2>Ask</h2><p class="muted">A research question. A traceable answer.</p></div>
+  <form id="ask-form">
+    <div class="composer">
+      <div class="chips" id="chips" aria-label="Attached documents" hidden></div>
+      <label class="sr-only" for="question">Research question</label>
+      <textarea id="question" maxlength="500" placeholder="Ask about your configured source… Type @ to attach a document." aria-describedby="question-hint" aria-autocomplete="list" aria-controls="document-menu" aria-expanded="false" aria-haspopup="listbox"></textarea>
+      <div class="composer-footer"><button class="quiet" type="button" id="attach">@ Document</button><button class="button primary" id="ask" type="submit">Ask <span aria-hidden="true">↑</span></button></div>
+      <div class="suggestions" id="document-menu" role="listbox" aria-label="Eligible documents" hidden></div>
+    </div>
+    <p class="hint" id="question-hint">Ask a graph question for a table or yes/no answer. Documents supply context; document summaries are not supported yet. Attach up to four documents · Ctrl / ⌘ Enter to ask.</p>
+  </form>
+  <p id="ask-state" class="status" role="status" aria-live="polite">Ready when you are.</p>
+  <p id="ask-error" class="notice" role="alert" hidden></p>
+  <section id="ask-output" class="output" aria-label="Research answer" hidden><p id="ask-answer" class="answer"></p><div id="ask-links" class="links"></div><details id="ask-query-details" hidden><summary>Executed SPARQL</summary><pre id="ask-query"></pre></details><details id="ask-result-details" hidden><summary>Result and evidence</summary><pre id="ask-result"></pre></details><details id="ask-diagnostics-details" hidden><summary>Proposal diagnostics</summary><pre id="ask-diagnostics"></pre></details><details id="ask-grounding-details" hidden><summary>Grounding and execution · metadata only</summary><pre id="ask-grounding"></pre></details><details id="ask-context-details" hidden><summary>Configured document context · attributed claims</summary><div id="ask-context"></div></details></section>
+  <p class="footnote">Ariadne resolves model proposals against configured meaning and validated source evidence. Contributed text does not establish scientific truth.</p>
+</section>
+<section class="workspace" id="workspace-explore" role="tabpanel" aria-labelledby="tab-explore" hidden>
+  <div class="intro"><p class="eyebrow">Bounded source investigation</p><h2>Explore</h2><p class="muted">Test configured relationships. Keep the evidence.</p></div>
+  <p class="hint">Explore currently tests configured seed paths and relation candidates. Graph occurrence and semantic meaning remain separate.</p>
+  <form id="explore-form"><fieldset id="relation-options"><legend class="sr-only">Configured relations to investigate</legend></fieldset><button class="button primary" id="explore" type="submit" disabled>Investigate selected relations</button></form>
+  <p id="explore-qualification" class="notice"></p><p class="footnote">Objective-driven, autonomous remote exploration is not yet qualified. A future objective composer will use the same document-reference mechanism without changing execution authority.</p>
+  <p id="explore-state" class="status" role="status" aria-live="polite">Choose a configured relation.</p><p id="explore-error" class="notice" role="alert" hidden></p>
+  <section id="explore-output" class="output" aria-label="Investigation report" hidden><p id="explore-answer" class="answer"></p><div id="explore-links" class="links"></div><details><summary>Evidence and investigation limits</summary><pre id="explore-result"></pre></details><details id="explore-context-details" hidden><summary>Configured document context · attributed claims</summary><div id="explore-context"></div></details></section>
+</section>
+<section class="workspace" id="workspace-documents" role="tabpanel" aria-labelledby="tab-documents" hidden>
+  <div class="section-head"><div class="intro"><p class="eyebrow">Project-shared knowledge</p><h2>Documents</h2><p class="muted">Bring your references. Keep their context.</p></div><button class="button" id="new-document">+ Add document</button></div>
+  <p class="hint">Browser contributions are temporary and disappear within 24 hours unless a trusted operator retains them. Retention and scientific review are separate.</p>
+  <div class="toolbar"><input id="document-search" type="search" aria-label="Search documents by title or contributor" placeholder="Search title or contributor"><select id="kind-filter" aria-label="Filter by kind"><option value="">All kinds</option><option>documentation</option><option>reference</option><option>note</option><option>skill</option></select><select id="review-filter" aria-label="Filter by review status"><option value="">All review states</option><option>contributed</option><option>reviewed</option><option>disputed</option></select><button class="quiet" id="refresh" aria-label="Refresh documents">↻ Refresh</button></div>
+  <p id="doc-state" class="notice" role="status" aria-live="polite"></p><div id="document-list" aria-label="Registered documents"><div class="empty">Loading your project documents…</div></div>
+  <p class="footnote">Names provide attribution, not authenticated identity. Resources are shared within this project. Retention, review, skill activation and removal use the trusted local operator CLI.</p>
+</section>
+</main>
+<dialog id="registration" aria-labelledby="registration-title">
+  <div class="dialog-head"><h2 id="registration-title">Add a document</h2><button class="quiet" type="button" data-close="registration" aria-label="Close registration">✕</button></div>
+  <p class="hint">Text and Markdown only. This is a temporary contribution, not an approved semantic mapping.</p>
+  <form id="document-form"><div class="form-grid">
+    <label class="wide">Title<input id="doc-title" required maxlength="200" placeholder="A clear, descriptive title"></label>
+    <label>Contributor<input id="contributor" required maxlength="200" autocomplete="name" placeholder="Name for attribution"></label>
+    <label>Kind<select id="kind"><option>documentation</option><option>reference</option><option>note</option><option>skill</option></select></label>
+    <label class="wide">Applicability<select id="applicability"><option value="view">Current source and view</option><option value="profile">Current source, view and mapping profile</option></select></label>
+    <label class="wide">Provenance<input id="provenance" required maxlength="1000" placeholder="Citation, origin or explicit extraction method"></label>
+    <label class="wide">Text / Markdown<textarea class="field" id="content" required maxlength="65536" rows="9" placeholder="Paste the material you want to contribute…"></textarea></label>
+  </div><p class="hint">Up to 64 KiB per document. Temporary for less than 24 hours; only a trusted operator can retain it.</p><p id="registration-error" class="notice" role="alert" hidden></p><button class="button primary" id="register" type="submit">Register contribution</button></form>
+</dialog>
+<dialog id="inspection" aria-labelledby="inspection-title">
+  <div class="dialog-head"><h2 id="inspection-title">Document</h2><button class="quiet" type="button" data-close="inspection" aria-label="Close document">✕</button></div>
+  <p id="inspection-state" class="notice" role="status"></p><dl id="inspection-metadata"></dl><pre id="inspection-content"></pre>
+</dialog>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const media=window.matchMedia('(prefers-color-scheme: dark)');
+let scope=null, references=[], menuItems=[], menuIndex=0, mention=null, running=false, inspected=null;
+const completed={};
+function setTheme(value){
+  const choice=['system','light','dark'].includes(value)?value:'system';
+  byId('theme').value=choice;
+  document.documentElement.dataset.theme=choice==='system'?(media.matches?'dark':'light'):choice;
+  try{localStorage.setItem('ariadne-theme',choice)}catch{}
+}
+let savedTheme='system';try{savedTheme=localStorage.getItem('ariadne-theme')||'system'}catch{}
+setTheme(savedTheme);byId('theme').onchange=()=>setTheme(byId('theme').value);
+media.addEventListener('change',()=>{if(byId('theme').value==='system')setTheme('system')});
+function workspace(name){
+  const selected=['ask','explore','documents'].includes(name)?name:'ask';
+  document.querySelectorAll('[data-workspace]').forEach(button=>{const active=button.dataset.workspace===selected;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;byId('workspace-'+button.dataset.workspace).hidden=!active});
+  history.replaceState(null,'','#'+selected);
+}
+const tabs=[...document.querySelectorAll('[data-workspace]')];
+tabs.forEach((button,index)=>{button.onclick=()=>workspace(button.dataset.workspace);button.onkeydown=event=>{let target;if(event.key==='ArrowRight')target=(index+1)%tabs.length;if(event.key==='ArrowLeft')target=(index+tabs.length-1)%tabs.length;if(event.key==='Home')target=0;if(event.key==='End')target=tabs.length-1;if(target!==undefined){event.preventDefault();tabs[target].click();tabs[target].focus()}}});
+window.addEventListener('hashchange',()=>workspace(location.hash.slice(1)));workspace(location.hash.slice(1));
+function textNode(tag,text,className=''){const element=document.createElement(tag);element.textContent=text;if(className)element.className=className;return element}
+function notice(id,message,tone='error'){const element=byId(id);element.textContent=message;element.dataset.tone=tone;element.hidden=!message}
+async function request(path,body){
+  const response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'The request could not be completed.');return data;
+}
+function deadline(item){return item.retained?'Retained · no automatic expiration':'Temporary · expires '+new Date(item.expires_at).toLocaleString()}
+function eligible(item){return item.eligible&&!(!item.retained&&Date.parse(item.expires_at)<=Date.now())}
+function filteredDocuments(items,query,kind='',review=''){
+  const words=query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  return items.filter(item=>(!kind||item.kind===kind)&&(!review||item.review===review)&&words.every(word=>(item.title+' '+item.contributor).toLocaleLowerCase().includes(word)));
+}
+function renderDocuments(){
+  const list=byId('document-list');list.replaceChildren();
+  const items=filteredDocuments(scope?.resources||[],byId('document-search').value,byId('kind-filter').value,byId('review-filter').value);
+  if(!items.length){const empty=textNode('div','','empty');empty.append(textNode('strong',scope?.resources.length?'No matching documents':'Your project library is ready'),textNode('p',scope?.resources.length?'Try another title, contributor or filter.':'Add documentation, a reference or your research notes.'));list.append(empty);return}
+  for(const item of items){const row=textNode('button','','document-row');const title=textNode('span','');title.append(textNode('strong',item.title),textNode('span',item.contributor+' · '+item.review+' · #'+item.id.slice(-8),'hint'),textNode('span',deadline(item)+(item.eligible?'':' · '+item.status+' / not applicable'),'hint'));row.append(title,textNode('span',item.kind,'badge'));row.onclick=()=>inspectDocument(item.id);list.append(row)}
+}
+function renderRelations(){
+  const fieldset=byId('relation-options');const selected=new Set([...fieldset.querySelectorAll('input:checked')].map(input=>input.value));fieldset.replaceChildren(textNode('legend','Configured relations to investigate','sr-only'));
+  for(const item of scope.explore.relations){const label=textNode('label','','relation');const input=document.createElement('input');input.type='checkbox';input.value=item.name;input.checked=selected.has(item.name);label.append(input,textNode('span',item.name),textNode('span',item.description,'hint'));fieldset.append(label)}
+  if(!scope.explore.relations.length)fieldset.append(textNode('p','No investigable relation candidates are configured.','muted'));
+  byId('explore').disabled=running||!scope.explore.enabled||!scope.explore.relations.length;
+  byId('explore-qualification').textContent=scope.explore.enabled?'Only the configured, bounded witness investigation is available.':'Remote exploration is disabled pending endpoint freshness and cost qualification. Ask and Documents remain available.';
+}
+async function refresh(){
+  scope=await request('/api/documents');byId('scope').textContent='Source · '+scope.view.source+' / '+scope.view.view;
+  renderDocuments();renderRelations();
+  if(inspected){const current=scope.resources.find(item=>item.id===inspected);if(!current){byId('inspection-content').textContent='';byId('inspection-metadata').replaceChildren();byId('inspection-state').textContent='This document expired or is no longer available.'}}
+  for(const [mode,result] of Object.entries(completed)){if((result.configured_context||[]).some(item=>{const current=scope.resources.find(resource=>resource.id===item.resource_id);return !current||(!current.retained&&Date.parse(current.expires_at)<=Date.now())})){delete completed[mode];clearOutput(mode);notice(mode+'-error','A document used in this answer expired. Its context and run artifacts are no longer available.')}}
+}
+async function inspectDocument(id){
+  inspected=id;byId('inspection-content').textContent='';byId('inspection-metadata').replaceChildren();byId('inspection-state').textContent='Loading document…';if(!byId('inspection').open)byId('inspection').showModal();
+  try{const item=await request('/api/documents/'+id);if(inspected!==id)return;byId('inspection-title').textContent=item.title;byId('inspection-state').textContent=deadline(item);const values={Kind:item.kind,Contributor:item.contributor,Review:item.review,Status:item.status,Applicability:item.view.source+' / '+item.view.view+(item.profile_sha256?' · profile '+item.profile_sha256:' · all mapping profiles'),Provenance:item.provenance,'Resource ID':item.id,Digest:item.digest,Version:item.version};for(const [key,value] of Object.entries(values))byId('inspection-metadata').append(textNode('dt',key),textNode('dd',String(value)));byId('inspection-content').textContent=item.content}catch(error){byId('inspection-state').textContent=error.message}
+}
+function referencePayload(){return references.map(item=>({resource_id:item.id,digest:item.digest,version:item.version}))}
+function removeReference(id){references=references.filter(item=>item.id!==id);renderChips()}
+function renderChips(){byId('chips').replaceChildren();byId('chips').hidden=!references.length;for(const item of references){const chip=textNode('span','','chip');chip.title=item.kind+' · '+item.contributor+' · '+item.review+' · '+item.id;chip.append(textNode('span',item.title+' · #'+item.id.slice(-8)));const remove=textNode('button','×');remove.type='button';remove.setAttribute('aria-label','Remove '+item.title+' #'+item.id.slice(-8));remove.onclick=()=>removeReference(item.id);chip.append(remove);byId('chips').append(chip)}}
+function mentionAt(value,caret){const match=/(?:^|\s)@([^@\n]*)$/.exec(value.slice(0,caret));return match?{start:caret-match[1].length-1,end:caret,query:match[1]}:null}
+function closeMenu(){byId('document-menu').hidden=true;byId('question').setAttribute('aria-expanded','false');byId('question').removeAttribute('aria-activedescendant');mention=null}
+function selectDocument(item){
+  if(!eligible(item)){notice('ask-error','This document expired or is no longer eligible. Refresh Documents to choose another.');closeMenu();return}
+  if(references.length>=4){notice('ask-error','Attach at most four documents. Remove a chip to add another.');return}
+  if(!references.some(reference=>reference.id===item.id))references.push(item);
+  const input=byId('question');if(mention){input.value=input.value.slice(0,mention.start)+input.value.slice(mention.end);input.setSelectionRange(mention.start,mention.start)}
+  renderChips();closeMenu();input.focus();notice('ask-error','');
+}
+function menu(){
+  const input=byId('question');mention=mentionAt(input.value,input.selectionStart);if(!mention){closeMenu();return}
+  menuItems=filteredDocuments((scope?.resources||[]).filter(item=>eligible(item)&&!references.some(reference=>reference.id===item.id)),mention.query).slice(0,12);menuIndex=Math.min(menuIndex,Math.max(0,menuItems.length-1));
+  const list=byId('document-menu');list.replaceChildren();list.hidden=false;input.setAttribute('aria-expanded','true');
+  if(!menuItems.length){list.append(textNode('p',scope?'No eligible documents match. Add one in Documents or change your search.':'Documents are still loading.','hint'));input.removeAttribute('aria-activedescendant');return}
+  menuItems.forEach((item,index)=>{const option=textNode('button','');option.type='button';option.id='document-option-'+index;option.setAttribute('role','option');option.setAttribute('aria-selected',String(index===menuIndex));option.tabIndex=-1;option.append(textNode('span',item.title,'option-title'),textNode('span',item.kind+' · '+item.contributor+' · '+item.review+' · #'+item.id.slice(-8),'option-meta'));option.onmousedown=event=>event.preventDefault();option.onclick=()=>selectDocument(item);list.append(option)});input.setAttribute('aria-activedescendant','document-option-'+menuIndex);
+}
+byId('question').oninput=()=>{menuIndex=0;menu()};byId('question').onclick=()=>menu();
+byId('question').onkeydown=event=>{if(!byId('document-menu').hidden){if(['ArrowDown','ArrowUp'].includes(event.key)&&menuItems.length){event.preventDefault();menuIndex=(menuIndex+(event.key==='ArrowDown'?1:menuItems.length-1))%menuItems.length;menu();return}if(event.key==='Enter'&&menuItems.length){event.preventDefault();selectDocument(menuItems[menuIndex]);return}if(event.key==='Escape'){event.preventDefault();closeMenu();return}}if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();byId('ask-form').requestSubmit()}};
+byId('attach').onclick=()=>{const input=byId('question');const caret=input.selectionStart;input.value=input.value.slice(0,caret)+' @'+input.value.slice(caret);input.setSelectionRange(caret+2,caret+2);input.focus();menuIndex=0;menu()};
+document.addEventListener('click',event=>{if(!event.target.closest('.composer'))closeMenu()});
+function clearOutput(mode){byId(mode+'-output').hidden=true;for(const name of ['answer','result','context','links'])byId(mode+'-'+name).replaceChildren();if(mode==='ask'){for(const name of ['query','diagnostics','grounding'])byId('ask-'+name).textContent='';for(const name of ['query','result','diagnostics','grounding'])byId('ask-'+name+'-details').hidden=true}byId(mode+'-context-details').hidden=true}
+const stateLabels={'Interpreting':'Interpreting · calling model','Retrieving context':'Retrieving document context','Querying endpoint':'Executing SPARQL','Investigating':'Investigating configured relationships','Validating':'Validating','Answering':'Answering','Failed':'Failed','Unsupported':'Unsupported question','Needs input':'Needs clarification','Complete':'Complete','Expired':'Document context expired'};
+function showState(mode,state,busy){byId(mode+'-state').textContent=stateLabels[state]||state;byId(mode+'-state').dataset.busy=String(busy)}
+async function renderResult(mode,result){
+  clearOutput(mode);completed[mode]=result;byId(mode+'-output').hidden=false;
+  const failed=!['complete','needs_user','unresolved','unsupported'].includes(result.status);
+  byId(mode+'-answer').hidden=failed;byId(mode+'-answer').textContent=failed?'':result.message;
+  notice(mode+'-error',failed?result.message:'');
+  if(result.answer||result.investigation)byId(mode+'-result').textContent=JSON.stringify(result.answer||result.investigation,null,2);
+  const links=byId(mode+'-links');for(const name of result.files||[]){const link=textNode('a',name);link.href='/api/runs/'+result.run_id+'/artifacts/'+name;link.download=name;links.append(link)}
+  if(result.investigation){const link=textNode('a','Download investigation notes');link.href='/api/runs/'+result.run_id+'/notes';link.download='notes.md';links.append(link)}
+  if(mode==='ask'){
+    if(result.grounding_diagnostics){byId('ask-grounding-details').hidden=false;byId('ask-grounding').textContent=JSON.stringify(result.grounding_diagnostics,null,2)}
+    const executed=result.status==='complete'&&!!result.answer?.evidence&&(result.files||[]).includes('query.rq');
+    byId('ask-query-details').hidden=!executed;byId('ask-result-details').hidden=!executed;
+    if(result.diagnostics?.length){byId('ask-diagnostics-details').hidden=false;byId('ask-diagnostics').textContent=JSON.stringify(result.diagnostics,null,2)}
+    if(executed){try{const response=await fetch('/api/runs/'+result.run_id+'/artifacts/query.rq');byId('ask-query').textContent=response.ok?await response.text():'Query artifact is unavailable or expired.'}catch{byId('ask-query').textContent='Query download failed. Try the artifact link again.'}}
+  }
+  const context=result.configured_context||[];byId(mode+'-context-details').hidden=!context.length;for(const item of context){const entry=textNode('div','','context-item');entry.append(textNode('strong',item.title),textNode('p',item.contributor+' · '+item.review+' · '+item.locator+' · #'+item.resource_id.slice(-8),'hint'),textNode('pre',item.text||'Content expired'));byId(mode+'-context').append(entry)}
+}
+async function run(mode){
+  if(running)return;clearOutput(mode);notice(mode+'-error','');const question=byId('question').value.trim();const relations=[...byId('relation-options').querySelectorAll('input:checked')].map(input=>input.value);
+  if(mode==='ask'&&!question){notice('ask-error','Enter a research question first.');byId('question').focus();return}
+  if(mode==='explore'&&!relations.length){notice('explore-error','Choose at least one configured relation.');return}
+  if(mode==='ask'){for(const item of references){const current=scope?.resources.find(resource=>resource.id===item.id);if(!current||!eligible(current)||current.digest!==item.digest){notice('ask-error','Attached document #'+item.id.slice(-8)+' expired or is no longer eligible. Remove it or attach an eligible version.');return}}}
+  closeMenu();running=true;byId('ask').disabled=true;byId('explore').disabled=true;showState(mode,mode==='ask'?'Interpreting':'Investigating',true);
+  try{const body=mode==='ask'?{question,document_references:referencePayload()}:{relations};const {run_id}=await request('/api/'+mode,body);for(;;){const status=await request('/api/runs/'+run_id);showState(mode,status.state,!status.result);if(status.result){await renderResult(mode,status.result);break}await new Promise(resolve=>setTimeout(resolve,300))}}
+  catch(error){showState(mode,'Failed',false);notice(mode+'-error',error.message)}
+  finally{running=false;byId('ask').disabled=false;if(scope)renderRelations()}
+}
+byId('ask-form').onsubmit=event=>{event.preventDefault();run('ask')};byId('explore-form').onsubmit=event=>{event.preventDefault();run('explore')};
+byId('document-search').oninput=renderDocuments;byId('kind-filter').onchange=renderDocuments;byId('review-filter').onchange=renderDocuments;
+byId('new-document').onclick=()=>{notice('registration-error','');byId('registration').showModal();byId('doc-title').focus()};
+document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>{byId(button.dataset.close).close();if(button.dataset.close==='inspection')inspected=null});
+byId('document-form').onsubmit=async event=>{
+  event.preventDefault();if(!scope){notice('registration-error','Source configuration is unavailable. Refresh Documents first.');return}
+  byId('register').disabled=true;notice('registration-error','');
+  try{const item=await request('/api/documents',{title:byId('doc-title').value,contributor:byId('contributor').value,kind:byId('kind').value,content:byId('content').value,provenance:byId('provenance').value,view:scope.view,profile_sha256:byId('applicability').value==='profile'?scope.profile_sha256:null});byId('registration').close();byId('document-form').reset();await refresh();notice('doc-state','Registered. '+deadline(item),'success')}
+  catch(error){notice('registration-error',error.message)}finally{byId('register').disabled=false}
+};
+byId('refresh').onclick=()=>{notice('doc-state','Refreshing documents…','info');refresh().then(()=>notice('doc-state','Documents refreshed.','success')).catch(error=>notice('doc-state',error.message))};
+refresh().catch(error=>{notice('doc-state',error.message);byId('scope').textContent='Source information is unavailable. Refresh Documents to retry.';byId('document-list').replaceChildren(textNode('p','Could not load documents. Use Refresh to try again.','empty'))});
+setInterval(()=>refresh().catch(()=>{}),30000);
+</script>
+</body>
+</html>

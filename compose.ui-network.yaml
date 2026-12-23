@@ -1,0 +1,9 @@
+# Optional override for host UI publication when all backend networks are internal.
+# The selected existing UI network must be non-internal; backend networks stay intact.
+services:
+  ariadne:
+    networks: [ui]
+networks:
+  ui:
+    external: true
+    name: "${ARIADNE_UI_NETWORK:?Set the existing non-internal UI network}"

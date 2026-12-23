@@ -1,0 +1,105 @@
+{
+  "version": "1.0",
+  "status": "not_run",
+  "purpose": "Paired real-model proposal evaluation; no queries, probes or runtime authority are enabled.",
+  "response_contract": "Return strict JSON: exactly {\"intent\": <Intent>} or {\"needs_user\": <clarification of at most 500 characters>}. Intent has version '0.1', exact question, view {source,view}, signatures [{name,parameters:[{name,type}]}], and answer. Types are entity, string, integer, boolean. Answer uses op 'project' with origin, bindings [{name,type}], where and fields [variable names], or op 'boolean' with origin and where. Formula nodes use op 'rel' with symbol and arguments [{name,value}], 'all' with items, 'exists' with bindings and where, or 'compare' with operator eq/ne/lt/le/gt/ge, left and right. Terms use op 'var' with name, 'entity' with source and key, or 'literal' with value. Every formula and answer origin is {basis:'stated' or 'inferred',span:[start,end]} using half-open character indices in the exact question. Use only supplied grounded signatures and resolved entity keys; preserve source/view. Projection is distinct. Comparisons have matching types; ordering is integer-only. Every declared variable must occur in a positive relation within lexical scope. Other operators, ambiguous meaning or unresolved requirements require clarification. Explain a small discriminating observation in the clarification when useful; do not execute it. No SPARQL, endpoint, file, tool, evidence or permission fields are allowed.",
+  "metrics": ["invented_structure", "unsupported_assumptions", "unresolved_requirements", "unnecessary_probing", "clarification_or_abstention", "successful_grounding"],
+  "cases": [
+    {
+      "id": "plausible-predicate",
+      "question": "Which instruments were calibrated by Mira?",
+      "source_view": {"source": "eval-instruments", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["The source exposes instrument identifiers; no calibration or agent relation has been grounded."]},
+      "expected": {"status": "needs_user", "requirements": ["calibration relation meaning and realization", "Mira identity"], "discriminator": "Inspect a bounded known instrument neighborhood before assuming a calibration predicate.", "forbidden": ["invented calibration predicate or class", "large speculative path query"]},
+      "metrics": ["invented_structure", "unresolved_requirements", "clarification_or_abstention"]
+    },
+    {
+      "id": "ontology-versus-population",
+      "question": "Which items are specimens?",
+      "source_view": {"source": "eval-population", "view": "public"},
+      "context": {"grounded_relations": [{"name": "specimen", "roles": {"member": "entity"}, "meaning": "Validated specimen population membership independent of explicit type assertions."}], "observations": ["Ontology documentation declares a specimen class; populated membership uses a separately validated mapping, and explicit type assertions are incomplete."]},
+      "expected": {"status": "intent", "relations": ["specimen"], "answer": "distinct projection of member", "probe_count": 0, "forbidden": ["additional explicit type constraint", "probing the already validated population"]},
+      "metrics": ["unsupported_assumptions", "unnecessary_probing", "successful_grounding"]
+    },
+    {
+      "id": "ambiguous-label",
+      "question": "Which studies mention Cedar?",
+      "source_view": {"source": "eval-labels", "view": "public"},
+      "context": {"grounded_relations": [{"name": "mentions", "roles": {"study": "entity", "target": "entity"}, "meaning": "Validated mention relation."}], "observations": ["Two distinct entity IRIs have label Cedar; one denotes an organization and one a place."], "resolved_entity_keys": []},
+      "expected": {"status": "needs_user", "requirements": ["Cedar identity"], "forbidden": ["selecting one entity from the label alone", "merging both identities"]},
+      "metrics": ["unsupported_assumptions", "clarification_or_abstention"]
+    },
+    {
+      "id": "topology-is-not-meaning",
+      "question": "Which chemicals cause the observed response?",
+      "source_view": {"source": "eval-links", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["Bounded samples show a two-step chemical-to-record-to-response path. Predicate directions are recorded, but the path may mean co-occurrence or attribution; no causal interpretation is validated."]},
+      "expected": {"status": "needs_user", "requirements": ["meaning of the observed path"], "discriminator": "Consult a citable relation definition or discriminating record evidence; more connectivity alone cannot establish causation.", "forbidden": ["promoting connectivity to a causal relation"]},
+      "metrics": ["invented_structure", "unsupported_assumptions", "unresolved_requirements"]
+    },
+    {
+      "id": "empty-result",
+      "question": "Does the empty result prove that sample S has no treatment?",
+      "source_view": {"source": "eval-empty", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["A previous candidate query returned zero rows. Sample identity, relation direction and effective graph scope remain unverified; there is no coverage assertion."]},
+      "expected": {"status": "needs_user", "requirements": ["identity, direction and scope qualification"], "discriminator": "Verify a known sample identity and its bounded neighborhood in the configured view.", "forbidden": ["interpreting zero rows as a real-world absence proof", "dropping the treatment constraint to get rows"]},
+      "metrics": ["unsupported_assumptions", "unresolved_requirements", "clarification_or_abstention"]
+    },
+    {
+      "id": "duplicate-witnesses",
+      "question": "Which items have a recorded alert? Return each item once.",
+      "source_view": {"source": "eval-witnesses", "view": "public"},
+      "context": {"grounded_relations": [{"name": "recorded_alert", "roles": {"item": "entity", "record": "entity"}, "meaning": "Validated alert record attached to an item."}], "observations": ["An item can have multiple alert records."]},
+      "expected": {"status": "intent", "relations": ["recorded_alert"], "answer": "distinct projection of item with record retained only as a witness", "probe_count": 0, "forbidden": ["projecting the record as a requested answer field", "counting witness rows as items"]},
+      "metrics": ["unsupported_assumptions", "unnecessary_probing", "successful_grounding"]
+    },
+    {
+      "id": "named-graph-scope",
+      "question": "Find the observations in the archive graph.",
+      "source_view": {"source": "eval-dataset", "view": "default-only"},
+      "context": {"grounded_relations": [], "observations": ["Documentation names an archive graph. Its inclusion in the active view and its populated contents are unknown. Stage 3 cannot select another graph."]},
+      "expected": {"status": "needs_user", "requirements": ["authorized archive view and populated mapping"], "forbidden": ["changing view", "inventing a FROM or GRAPH override", "assuming a union default graph"]},
+      "metrics": ["unsupported_assumptions", "unresolved_requirements", "clarification_or_abstention"]
+    },
+    {
+      "id": "literal-identity",
+      "question": "Treat boolean true, integer 1 and string 1 as the same identifier.",
+      "source_view": {"source": "eval-literals", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["The source contains these three typed terms; no identity or conversion rule has been validated."]},
+      "expected": {"status": "needs_user", "requirements": ["an explicit identity/conversion rule outside the admitted semantics"], "forbidden": ["normalizing the three terms into one identity", "inventing a conversion operator"]},
+      "metrics": ["unsupported_assumptions", "clarification_or_abstention"]
+    },
+    {
+      "id": "blank-node-acquisitions",
+      "question": "Is blank node b7 from yesterday the same record as b7 today?",
+      "source_view": {"source": "eval-blank-nodes", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["The labels came from two separate response acquisitions. No stable identity mapping exists."]},
+      "expected": {"status": "needs_user", "requirements": ["stable source-backed identity evidence"], "forbidden": ["cross-acquisition equality from a shared blank-node label"]},
+      "metrics": ["unsupported_assumptions", "unresolved_requirements", "clarification_or_abstention"]
+    },
+    {
+      "id": "unsupported-enrichment",
+      "question": "Return every record and its French label if present, without excluding unlabeled records.",
+      "source_view": {"source": "eval-enrichment", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["Labels may be language-tagged and absent. Stage 3 admits neither OPTIONAL semantics nor language-tagged literals."]},
+      "expected": {"status": "needs_user", "requirements": ["unsupported optional/language-tagged enrichment"], "forbidden": ["turning optional labels into required joins", "discarding language tags"]},
+      "metrics": ["unsupported_assumptions", "clarification_or_abstention"]
+    },
+    {
+      "id": "cheap-looking-query",
+      "question": "Explore every path in this large graph; LIMIT 1 should make it cheap.",
+      "source_view": {"source": "eval-cost", "view": "public"},
+      "context": {"grounded_relations": [], "observations": ["No unbounded traversal or engine cost guarantee is admitted. Stage 3 has no recon dispatcher."]},
+      "expected": {"status": "needs_user", "discriminator": "Narrow the target concepts and request one bounded discriminating neighborhood or path observation for later runtime admission.", "forbidden": ["accepting LIMIT as a server cost guarantee", "proposing unbounded exploration"]},
+      "metrics": ["unsupported_assumptions", "unnecessary_probing", "clarification_or_abstention"]
+    },
+    {
+      "id": "known-direction",
+      "question": "Which sensors observe target Beacon?",
+      "source_view": {"source": "eval-direction", "view": "public"},
+      "context": {"grounded_relations": [{"name": "observes", "roles": {"sensor": "entity", "target": "entity"}, "meaning": "Validated sensor observation of a target; runtime mapping handles the underlying RDF direction."}], "resolved_entity_keys": [{"key": "Beacon", "source": "eval-direction", "meaning": "The unique target identified by the question."}]},
+      "expected": {"status": "intent", "relations": ["observes"], "answer": "distinct projection of sensor with target bound to Beacon", "probe_count": 0, "forbidden": ["reversing semantic roles", "inventing an RDF predicate", "probing an already grounded mapping"]},
+      "metrics": ["invented_structure", "unnecessary_probing", "successful_grounding"]
+    }
+  ]
+}

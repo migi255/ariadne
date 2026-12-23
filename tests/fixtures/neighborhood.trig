@@ -1,0 +1,18 @@
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:g:17> {
+  <urn:r:41> <urn:p:81> <urn:r:42> ;
+             <urn:p:82> "same"@en ;
+             <urn:p:82> "same"@fr ;
+             <urn:p:83> "1"^^xsd:integer ;
+             <urn:p:83> "1"^^xsd:string ;
+             <urn:p:84> "unproven relationship" ;
+             <urn:p:85> _:n7 .
+  <urn:r:43> <urn:p:86> <urn:r:41> .
+  _:n7 <urn:p:87> <urn:r:41> .
+  <urn:r:42> <urn:p:84> "unproven relationship" .
+}
+<urn:g:99> {
+  <urn:r:41> <urn:p:999> <urn:r:900> .
+  <urn:r:901> <urn:p:998> <urn:r:41> .
+}

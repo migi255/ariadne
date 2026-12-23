@@ -1,0 +1,144 @@
+mie_spec: 3
+database: researchkb
+discovery:
+  title: ResearchKB - scholarly works, people, organizations, venues and grants
+  description: >
+    A scholarly knowledge base: publications with titles, years and venues; their authors; the people's
+    affiliations to organizations; venues (journals and conference proceedings); and grants that fund
+    publications. Every graph is a named graph on the endpoint; pin graphs with FROM.
+  keywords: [publication, author, person, organization, affiliation, venue, journal, conference, grant, funder, orcid, ror]
+  categories: [literature, people, organization, funding]
+endpoint: http://kb.example.org/sparql
+base_uri: http://kb.example.org/
+graphs:
+  publications: http://kb.example.org/graph/publications   # kb:Publication, title, year, venue, AND authorship (dcterms:creator)
+  people: http://kb.example.org/graph/people               # schema:Person, name, ORCID, affiliation
+  orgs: http://kb.example.org/graph/orgs                   # schema:Organization, name, country, ROR ID
+  venues: http://kb.example.org/graph/venues               # kb:Venue, name, journal or conference
+  grants: http://kb.example.org/graph/grants               # kb:Grant, grant number, funder, funded publications
+prefixes:
+  kb: http://kb.example.org/vocab#
+  schema: https://schema.org/
+  dcterms: http://purl.org/dc/terms/
+entity_counts:
+  publications: 1200
+  persons: 400
+  organizations: 50
+  venues: 30          # 20 journals, 10 conferences
+  grants: 150
+  authorship_links: 3872   # dcterms:creator triples, 1 to 6 authors per publication
+  grant_funds_links: 391   # kb:funds triples, 338 distinct funded publications
+global_gotchas:
+  - id: authorship_in_publications_graph
+    say: >
+      Authorship is a direct link from the publication to the person: <work> dcterms:creator <person>, stored in the
+      publications graph (not in people). Author order is not recorded. Join to people (names, affiliations) by the
+      person IRI.
+  - id: names_are_not_unique
+    say: >
+      schema:name of persons is not unique; several people share a name. Key people by IRI or kb:orcid, not by name.
+  - id: year_is_integer
+    say: kb:year is an xsd:integer (2015 to 2025); compare numerically.
+  - id: venue_type_literal
+    say: kb:venueType is a plain literal, "journal" or "conference".
+schema:
+  publications: "<http://kb.example.org/work/W00001> a kb:Publication ; dcterms:title 'On ...' ; kb:year 2021 ; kb:publishedIn <venue/V07> ; dcterms:creator <person/P0123>, <person/P0042> ."
+  people: "<http://kb.example.org/person/P0123> a schema:Person ; schema:name 'Aiko Sato' ; kb:orcid '0000-0002-1234-5678' ; schema:affiliation <org/O017> ."
+  orgs: "<http://kb.example.org/org/O017> a schema:Organization ; schema:name 'Ito University 17' ; schema:addressCountry 'JP' ; kb:rorId '0a1b2c3' ."
+  venues: "<http://kb.example.org/venue/V07> a kb:Venue ; schema:name 'Journal of Dark Matter 7' ; kb:venueType 'journal' ."
+  grants: "<http://kb.example.org/grant/G0012> a kb:Grant ; kb:grantNumber 'KB-01234' ; kb:funder <org/O017> ; kb:funds <work/W00001> ."
+examples:
+  - id: authors_of_a_work
+    intent: the authors of one publication, with names
+    question: Who are the authors of publication W00010?
+    complexity: basic
+    sparql: |
+      PREFIX dcterms: <http://purl.org/dc/terms/>
+      PREFIX schema: <https://schema.org/>
+      SELECT ?person ?name
+      FROM <http://kb.example.org/graph/publications>
+      FROM <http://kb.example.org/graph/people>
+      WHERE {
+        <http://kb.example.org/work/W00010> dcterms:creator ?person .
+        ?person schema:name ?name .
+      }
+    verified: {row_count: 2, date: '2026-09-30'}
+    teaches: Authorship is dcterms:creator in the publications graph; names come from the people graph.
+  - id: works_per_author
+    intent: the most prolific authors
+    question: Which authors have the most publications?
+    complexity: intermediate
+    sparql: |
+      PREFIX dcterms: <http://purl.org/dc/terms/>
+      SELECT ?person (COUNT(DISTINCT ?work) AS ?works)
+      FROM <http://kb.example.org/graph/publications>
+      WHERE { ?work dcterms:creator ?person . }
+      GROUP BY ?person ORDER BY DESC(?works) LIMIT 5
+    verified: {row_count: 5, date: '2026-09-30'}
+    teaches: Count distinct works per creator; key authors by IRI.
+  - id: works_by_country_of_affiliation
+    intent: publications with at least one author affiliated to an organization in a country
+    question: How many publications have an author affiliated with an organization in Japan?
+    complexity: advanced
+    sparql: |
+      PREFIX dcterms: <http://purl.org/dc/terms/>
+      PREFIX schema: <https://schema.org/>
+      SELECT (COUNT(DISTINCT ?work) AS ?n)
+      FROM <http://kb.example.org/graph/publications>
+      FROM <http://kb.example.org/graph/people>
+      FROM <http://kb.example.org/graph/orgs>
+      WHERE {
+        ?work dcterms:creator ?person .
+        ?person schema:affiliation ?org .
+        ?org schema:addressCountry "JP" .
+      }
+    verified: {row_count: 1, date: '2026-09-30'}
+    teaches: Three-graph join, publication -> creator -> affiliation -> country.
+  - id: works_in_venue_type
+    intent: publications by venue type and year
+    question: How many conference publications appeared in 2020?
+    complexity: intermediate
+    sparql: |
+      PREFIX kb: <http://kb.example.org/vocab#>
+      SELECT (COUNT(DISTINCT ?work) AS ?n)
+      FROM <http://kb.example.org/graph/publications>
+      FROM <http://kb.example.org/graph/venues>
+      WHERE {
+        ?work kb:publishedIn ?venue ; kb:year 2020 .
+        ?venue kb:venueType "conference" .
+      }
+    verified: {row_count: 1, date: '2026-09-30'}
+    teaches: Venue type lives in the venues graph; join through kb:publishedIn.
+  - id: grants_of_a_funder_country
+    intent: grants whose funder is in a country, with the publications they fund
+    question: Which publications are funded by grants from German organizations?
+    complexity: intermediate
+    sparql: |
+      PREFIX kb: <http://kb.example.org/vocab#>
+      PREFIX schema: <https://schema.org/>
+      SELECT DISTINCT ?grant ?work
+      FROM <http://kb.example.org/graph/grants>
+      FROM <http://kb.example.org/graph/orgs>
+      WHERE {
+        ?grant kb:funder ?org ; kb:funds ?work .
+        ?org schema:addressCountry "DE" .
+      }
+    verified: {row_count: 42, date: '2026-09-30'}
+    teaches: Grants link to funders (orgs graph) and to funded publications.
+  - id: people_of_an_org
+    intent: members of one organization
+    question: Who is affiliated with organization O017?
+    complexity: basic
+    sparql: |
+      PREFIX schema: <https://schema.org/>
+      SELECT ?person ?name
+      FROM <http://kb.example.org/graph/people>
+      WHERE { ?person schema:affiliation <http://kb.example.org/org/O017> ; schema:name ?name . }
+    verified: {row_count: 6, date: '2026-09-30'}
+    teaches: Affiliation is a direct schema:affiliation link in the people graph.
+id_join_map:
+  publication: "IRI http://kb.example.org/work/W<5 digits>"
+  person: "IRI http://kb.example.org/person/P<4 digits>; kb:orcid literal 0000-0002-NNNN-NNNN"
+  organization: "IRI http://kb.example.org/org/O<3 digits>; kb:rorId literal"
+  venue: "IRI http://kb.example.org/venue/V<2 digits>"
+  grant: "IRI http://kb.example.org/grant/G<4 digits>; kb:grantNumber literal KB-NNNNN"

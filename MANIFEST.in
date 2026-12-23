@@ -1,0 +1,4 @@
+# The distribution installs the Core. The repository carries evaluation workflows.
+prune tests
+prune evaluations
+prune profiles

@@ -1,0 +1,52 @@
+# Synthetic MIE v3 test fixture for tests/fixtures/bridges.trig. Not a real database or endpoint.
+# It stands in for a curated, hand-maintained MIE file: the Ariadne projection must leave every line here unchanged.
+mie_spec: 3                        # format version
+database: synthetic_bridges
+
+discovery:
+  title: Synthetic bridges fixture
+  description: A tiny synthetic multi-graph dataset for adapter tests.
+  keywords: [synthetic, fixture]
+  categories: [test]
+
+endpoint: https://sparql.invalid/synthetic   # never contacted
+graphs:
+  primary: urn:g:genes
+  supporting:
+    - bridge
+    - proteins
+    - reactions
+    - pathways
+    - literature
+  co_hosted:
+    system: >
+      Operational graph, not authorized for queries; never pin it.
+
+global_gotchas:
+  - id: literature_mentions_are_not_pathways
+    say: "p:mentions in the literature graph is a citation, not pathway membership."
+
+# ── examples: curated by hand ──
+examples:
+  - id: compound_mentions
+    intent: list compound mentions of pathways in the literature graph
+    question: "Which pathways does compound 1 mention?"
+    complexity: basic
+    sparql: |
+      PREFIX p: <urn:p:>
+      SELECT ?pathway WHERE {
+        GRAPH <urn:g:literature> { <urn:compound:1> p:mentions ?pathway }   # a comment inside the query
+      }
+    verified: {row_count: 1, date: "2026-10-01"}
+    teaches: "Mentions live only in the literature graph."
+
+# ── schema_delta: non-obvious predicates ──
+schema_delta:
+  - "p:label carries a free-text label on some genes."
+
+id_join_map:
+  stable_anchor: >
+    Gene = urn:gene:<n>; protein = urn:protein:<n>.
+  same_endpoint_joins:             # curated joins
+    compound_pathway: "participatesIn then partOf, across reactions and pathways"
+  xrefs: {}

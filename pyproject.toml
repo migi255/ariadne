@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ariadne-sparql"
+version = "0.1.0.dev0"
+description = "Evidence-backed structural investigation of RDF knowledge graphs"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Miguel Mazumder"}]
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.11,<3", "rdflib==7.6.0"]
+
+[project.scripts]
+ariadne = "ariadne.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["ariadne*"]
+
+[tool.setuptools.package-data]
+ariadne = ["resources/*.md", "resources/*.html"]
